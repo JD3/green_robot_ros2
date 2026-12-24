@@ -1,4 +1,4 @@
-// lf.ino Dec 23, 2026
+// lf.ino Dec 23, 2026 - post prior to 5.625 degree turn decrement reduction
 #include <Arduino.h>
 #include <SPI.h>
 #include <SD.h>

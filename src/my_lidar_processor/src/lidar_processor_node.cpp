@@ -1,6 +1,6 @@
-//Dec 13, 26
+//Dec 23, 26
 //lidar_processor_node.cpp - production
-//Notes: Before tblAvoidanceCmds
+//Notes: Before turn incement changes to +/-6.25 degrees
 //
 #include <rclcpp/rclcpp.hpp> 
 #include <sensor_msgs/msg/laser_scan.hpp>
