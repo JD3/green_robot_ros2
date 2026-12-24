@@ -1,5 +1,6 @@
-// lf.ino Dec 23, 2026
-// Notes: Change from +/-22.5 degree turn increments to +/-5.625
+// lf.ino Obstacle Avoidance. Stop indefinitely for obstacle.
+// see case 2: ProcessPiAvoidance()
+// Dec 24, 2026
 #include <Arduino.h>
 #include <SPI.h>
 #include <SD.h>
@@ -28,6 +29,7 @@ char gFilename[7];
 char da[4];
 const char CMD_EXIT_MODE0 = '#';
 const char EOF_CHAR = '^';
+int oneCount = 0;
 
 //SD reader - MEGA 2560 pinouts
 #define CS 53
@@ -201,7 +203,7 @@ void setBTS7960Motor(int rpwmPin, int lpwmPin, float pwmVal)
 
 // --- Avoidance State Variables (Global) ---
 int avoidanceStage = 0;          // 0=None, 1='D' RX, 2='A' Sent, 3=String RX, 4=Executing
-char avoidCmdBuf[32];
+char avoidCmdBuf[64];
 int avoidCmdLen = 0;
 int avoidCmdIdx = 0;
 unsigned long avoidStageTimerMs = 0;
@@ -707,26 +709,14 @@ void processPiAvoidance() {
       avoidanceStage = 2;
       break;
 
-    case 2: // Stage 2: Wait for command string terminated by '\n' (max 1500ms timeout)
+    case 2: // Stage 2: Stay stopped indefinitely until Pi sends '1' (path clear)
       while (Serial3.available() > 0) {
         char c = (char)Serial3.read();
-        if (c == '\n' || c == '\r') {
-          if (avoidCmdLen > 0) {
-            avoidCmdBuf[avoidCmdLen] = '\0';
-            avoidCmdIdx = 0;
-            avoidStepActive = false;
-            Serial.print(F("Stage 3: RX cmd string -> "));
-            Serial.println(avoidCmdBuf);
-            avoidanceStage = 3;
-            return;
-          }
-        } else if (avoidCmdLen < (int)sizeof(avoidCmdBuf) - 1) {
-          avoidCmdBuf[avoidCmdLen++] = c;
+        if (c == '1') {
+          Serial.println(F("Stage 2: RX '1' (Path Clear) -> Resuming trip leg"));
+          resetAvoidance();
+          return;
         }
-      }
-      if (millis() - avoidStageTimerMs > 1500UL) {
-        Serial.println(F("Stage 2 TIMEOUT: No string from Pi -> Resetting"));
-        resetAvoidance();
       }
       break;
 
@@ -1603,7 +1593,7 @@ void loop() {
     {
       // 1. Update frontBlocked flag from Pi ('D' = Halt, 'C' = Clear)
       updateFrontObstacleFlag();
-
+      
       // 2. Read Nano wireless remote (Serial2)
       char nanoCmd = checkSerial(Serial2);
       if (nanoCmd != '\0') {
@@ -1635,7 +1625,7 @@ void loop() {
         float dt = (now - lastLoopMicros) / 1000000.0f;
         lastLoopMicros = now;
         updateDriveControl(dt);
-      }
+      }        
       break;
     }
       case 'B':      // Record Trip
@@ -1676,6 +1666,6 @@ void loop() {
         break;
       }
     }            
-   }
+  }
   else { GotKeypad = GetKeypad(); }
 }
