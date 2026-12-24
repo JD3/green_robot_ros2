@@ -1,4 +1,5 @@
-// lf.ino Dec 23, 2026 - post prior to 5.625 degree turn decrement reduction
+// lf.ino Dec 23, 2026
+// Notes: Change from +/-22.5 degree turn increments to +/-5.625
 #include <Arduino.h>
 #include <SPI.h>
 #include <SD.h>
@@ -94,7 +95,10 @@ const int R_LPWM    = 7;   // Reverse PWM
 char currentMode = '0';  // '0' = Idle/Keypad Wait, 'A' = Remote, 'B' = Record, 'C; = Replay
 float scrub = 1.00f;
 //(8.5/8) == 1.0625; 8.6/8 = 1.075
-float scrub_factor[2] = {1.0625f, 1.075f}; //scrub_factor[0] -> CW; scrub_factor[1] -> CCW;
+//0.875*1.0625 == 
+//float scrub_factor[2] = {1.0625f, 1.075f}; //scrub_factor[0] -> CW; scrub_factor[1] -> CCW;
+//0.875*1.0625 == 0.9296875; 0.875*1.075 = 0.940625
+float scrub_factor[2] = {0.9296875f, 0.940625f}; //scrub_factor[0] -> CW; scrub_factor[1] -> CCW;
 
 volatile long encoderTicks[2] = {0, 0}; // [0] = Left, [1] = Right
 long prevEncoderTicks[2]      = {0, 0};
@@ -1320,15 +1324,15 @@ void handleCommand(char cmd) {
       break;
 
     case '4': // PIVOT LEFT (CCW)
-      turnAngle(22.5f, 1.85f);
+      turnAngle(5.625f, 1.85f);
       currentCmd = '3'; // Reset state to stopped once 22.5 deg turn finishes
       break;
       
     case '5': // PIVOT RIGHT (CW)
-      turnAngle(-22.5f, 1.85f);
+      turnAngle(-5.625f, 1.85f);
       currentCmd = '3'; // Reset state to stopped once 22.5 deg turn finishes
       break;
-      
+
     case '3': // STOP
     default:
       targetLinearVel  = 0.0f;

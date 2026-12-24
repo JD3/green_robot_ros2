@@ -29,7 +29,10 @@ static int openSerialPort(const char* dev) {
 
 class SerialBridgeNode : public rclcpp::Node {
 public:
-  SerialBridgeNode() : Node("my_serial_bridge"), waitingForAck_(false), pendingSeq_("2441555144\n") {
+  // In constructor initializer list:
+  //SerialBridgeNode() : Node("my_serial_bridge"), waitingForAck_(false), pendingSeq_("2441555144\n") {  
+  SerialBridgeNode() : Node("my_serial_bridge"), waitingForAck_(false), pendingSeq_("24444444415555555555555555144444444\n") {
+
     fd_ = openSerialPort("/dev/serial0");
     if (fd_ < 0) {
       RCLCPP_ERROR(this->get_logger(), "Failed to open /dev/serial0: %s", strerror(errno));
@@ -58,7 +61,9 @@ private:
     if (c == 'R' || c == 'L') {
       if (waitingForAck_) return; // Ignore duplicate triggers while waiting for 'A'
 
-      pendingSeq_ = (c == 'R') ? "24415555144\n" : "25514444155\n";
+      //pendingSeq_ = (c == 'R') ? "24415555144\n" : "25514444155\n";
+      // Inside cmdCallback when (c == 'R' || c == 'L'):
+      pendingSeq_ = (c == 'R') ? "24444444415555555555555555144444444\n" : "25555555514444444444444444155555555\n";
       char trigger = 'D';
       write(fd_, &trigger, 1);
       waitingForAck_ = true;
