@@ -1,0 +1,7 @@
+image: living_area_p2.pgm
+mode: trinary
+resolution: 0.025
+origin: [-5.043, -3.949, 0]
+negate: 0
+occupied_thresh: 0.65
+free_thresh: 0.196
